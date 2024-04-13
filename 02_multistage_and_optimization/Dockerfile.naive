@@ -1,0 +1,9 @@
+# Anti-pattern reference (do not use in production):
+# - Copies full context before installing dependencies (busts layer cache on every code edit)
+# - Leaves build compilers in the final image
+# - Runs as root without HEALTHCHECK
+FROM python:3.12-slim
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir -r requirements.txt
+CMD ["python", "app.py"]
