@@ -6,6 +6,7 @@ Practical containerization lab covering single-container hardening, multi-stage 
 
 | Module | Files | Focus |
 |---|---|---|
+| `00_docker_commands_basics` | [README.md](00_docker_commands_basics/README.md) | Everyday `docker` & `docker compose` CLI cheat sheet |
 | `01_single_container_app` | [app.py](01_single_container_app/app.py), [Dockerfile](01_single_container_app/Dockerfile), [.dockerignore](01_single_container_app/.dockerignore) | Minimal HTTP service, non-root `USER`, pinned base image, `HEALTHCHECK` |
 | `02_multistage_and_optimization` | [Dockerfile.optimized](02_multistage_and_optimization/Dockerfile.optimized), [Dockerfile.naive](02_multistage_and_optimization/Dockerfile.naive), [README.md](02_multistage_and_optimization/README.md) | Layer cache ordering and multi-stage wheel/runtime separation |
 | `03_compose_app_stack` | [compose.yaml](03_compose_app_stack/compose.yaml), [.env.example](03_compose_app_stack/.env.example) | API + Postgres 16 + Redis 7 with `service_healthy` deps, named volumes, bridge network |
