@@ -61,10 +61,24 @@
     </section>
 
     <section class="section panel">
-      <div class="sec-head">
-        <h2>3. Essential Docker CLI &amp; Policy Audit Rules (<code>hadolint</code> + <code>docker_audit.py</code>)</h2>
+      <div class="sec-head row-between">
+        <div>
+          <h2>3. Major Docker &amp; Compose Commands Reference (Commonly Used)</h2>
+          <p>Filter or search image, container lifecycle, debugging, volume, network, Compose, and cleanup commands.</p>
+        </div>
+        <div class="inline-controls">
+          <input id="dockSearch" type="text" placeholder="Search (exec, logs, build, prune...)" aria-label="Search Docker commands">
+          <div id="dockTabs" class="seg-buttons"></div>
+        </div>
       </div>
       <div id="dockGrid" class="card-grid"></div>
+    </section>
+
+    <section class="section panel">
+      <div class="sec-head">
+        <h2>4. Docker Lab Modules (Click to Open Repo Folder on GitHub)</h2>
+      </div>
+      <div id="modGrid" class="card-grid"></div>
     </section>
   </main>
 
