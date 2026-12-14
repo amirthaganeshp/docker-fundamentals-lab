@@ -2,6 +2,8 @@
 
 Practical containerization lab covering single-container hardening, multi-stage build optimization, multi-service `docker compose` stacks, automated Dockerfile/Compose policy audits, and GitHub Actions `hadolint` + `docker build` CI.
 
+**Live Interactive Visual Lab:** https://amirthaganeshp.github.io/docker-fundamentals-lab/
+
 ## Modules
 
 | Module | Files | Focus |

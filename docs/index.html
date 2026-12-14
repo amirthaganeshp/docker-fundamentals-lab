@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Docker Fundamentals Lab | Visual Container Explorer</title>
+  <meta name="description" content="Interactive visual explorer for multi-stage Dockerfiles vs naive builds, layer cache ordering, Docker Compose service_healthy stack, non-root hardening, and CLI workflows.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <div class="brand-group">
+        <a class="back-link" href="https://amirthaganeshp.github.io/">← Portfolio</a>
+        <span class="sep">/</span>
+        <span class="brand-title">Docker Fundamentals Lab</span>
+      </div>
+      <div class="top-actions">
+        <a class="btn-outline" href="https://github.com/amirthaganeshp/docker-fundamentals-lab" target="_blank" rel="noopener">GitHub Repo →</a>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">◐</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Docker Architecture · Multi-Stage Builds · Compose Stack</p>
+      <h1>Docker Fundamentals Visually Explained</h1>
+      <p class="lead">
+        Compare naive vs multi-stage optimized image layers, step through the <code>compose.yaml</code> startup order (<code>service_healthy</code>), and explore core Docker commands &amp; audit rules.
+      </p>
+    </section>
+
+    <section class="section two-col">
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1. Image Layer Stack: Naive vs Multi-Stage Optimized</h2>
+          <p>Switch Dockerfiles to see how separating builder wheels from slim runtime cuts image size &amp; attack surface.</p>
+        </div>
+        <div id="dfTabs" class="seg-buttons"></div>
+        <div id="layerStack"></div>
+        <div id="layerMeta" class="meta-bar"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>2. Compose Stack Startup Simulator (<code>compose.yaml</code>)</h2>
+          <p>Click "Start Compose Stack" to watch Postgres 16 &amp; Redis 7 become healthy before API boots.</p>
+        </div>
+        <div class="seg-buttons">
+          <button type="button" class="seg-btn active" id="btnCompUp">▶ docker compose up</button>
+          <button type="button" class="seg-btn" id="btnCompReset">↺ Stop</button>
+        </div>
+        <div id="composeBox" class="compose-box"></div>
+        <div id="compMeta" class="meta-bar"></div>
+      </div>
+    </section>
+
+    <section class="section panel">
+      <div class="sec-head">
+        <h2>3. Essential Docker CLI &amp; Policy Audit Rules (<code>hadolint</code> + <code>docker_audit.py</code>)</h2>
+      </div>
+      <div id="dockGrid" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <span>Built from <a href="https://github.com/amirthaganeshp/docker-fundamentals-lab" target="_blank" rel="noopener">docker-fundamentals-lab</a> · Amirtha Ganesh Pugazhendhi</span>
+  </footer>
+  <script src="app.js" defer></script>
+</body>
+</html>
