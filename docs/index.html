@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Docker Fundamentals Lab | Visual Container Explorer</title>
-  <meta name="description" content="Interactive visual explorer for multi-stage Dockerfiles vs naive builds, layer cache ordering, Docker Compose service_healthy stack, non-root hardening, and CLI workflows.">
+  <title>Docker Fundamentals Lab | Visual Dockerfile, Compose &amp; Commands Explorer</title>
+  <meta name="description" content="Visual explorer for Docker lifecycle (Dockerfile -> Image -> Container + Hub), top-down Dockerfile instruction order, Docker Compose architecture YAML keys, multi-stage builds & essential commands.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261217">
+  <link rel="stylesheet" href="style.css?v=20261217b">
   <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
 </head>
 <body>
@@ -28,18 +28,25 @@
 
   <main class="wrap">
     <section class="hero">
-      <p class="eyebrow">Docker Architecture · Multi-Stage Builds · Compose Stack</p>
-      <h1>Docker Fundamentals Visually Explained</h1>
+      <p class="eyebrow">Dockerfile Structure · Multi-Stage Builds · Compose Architecture · Object CLI</p>
+      <h1>Docker &amp; Docker Compose Visually Explained</h1>
       <p class="lead">
-        Compare naive vs multi-stage optimized image layers, inspect how <code>Dockerfile → Image → Docker Hub ↔ Container</code> fits together, step through the <code>compose.yaml</code> startup order, and search object-based Docker commands.
+        Visual guide to <strong>Docker File → Build → Image → Run → Container</strong> &amp; <strong>Docker Hub</strong>, top-down <code>Dockerfile</code> instruction ordering, <strong><code>compose.yaml</code> Architecture &amp; Keys</strong>, multi-stage image savings, and everyday commands.
       </p>
+      <div class="chap-pills">
+        <a href="#ch0">0. File → Image → Container</a>
+        <a href="#ch1">1. Dockerfile Structure &amp; Layers</a>
+        <a href="#ch2">2. Docker Compose Architecture</a>
+        <a href="#ch3">3. Essential Commands</a>
+        <a href="#chMods">Markdown Handbooks</a>
+      </div>
     </section>
 
-    <section class="panel" style="margin-bottom:18px;">
+    <section id="ch0" class="section panel">
       <div class="sec-head row-between">
         <div>
-          <h2>0. High-Level Docker Architecture: Dockerfile → Image → Docker Hub ↔ Container</h2>
-          <p>Click any pillar below to inspect what it is, why it exists, and which commands connect the workflow.</p>
+          <h2>0. High-Level Docker Flow: <code>Docker File ─(Build)─▶ Image (Layers) ─(Run)─▶ Container</code></h2>
+          <p>Click each block to understand how Docker File, Image layers, Docker Hub, and Containers relate.</p>
         </div>
         <div id="archTabs" class="seg-buttons"></div>
       </div>
@@ -47,48 +54,71 @@
       <div id="archInfo" class="card"></div>
     </section>
 
-    <section class="section two-col">
+    <section id="ch1" class="section two-col">
       <div class="panel">
         <div class="sec-head">
-          <h2>1. Image Layer Stack: Naive vs Multi-Stage Optimized</h2>
-          <p>Switch Dockerfiles to see how separating builder wheels from slim runtime cuts image size &amp; attack surface.</p>
+          <h2>1A. Top-Down <code>Dockerfile</code> Anatomy &amp; Instructions</h2>
+          <p>Ordered from <strong>least-changed</strong> (Base/ENV) to <strong>most-changed</strong> (Source/CMD) to maximize build cache.</p>
+        </div>
+        <div id="dfStructTabs" class="seg-buttons"></div>
+        <div id="dfStructCode" class="term" style="margin-bottom:8px;"></div>
+        <div id="dfStructNote" class="card"></div>
+      </div>
+
+      <div class="panel">
+        <div class="sec-head">
+          <h2>1B. Image Layer Stack: Naive vs Multi-Stage Optimized</h2>
+          <p>Switch Dockerfiles to see how separating Stage-1 wheel builds from slim runtime drops ~940 MB down to ~138 MB.</p>
         </div>
         <div id="dfTabs" class="seg-buttons"></div>
         <div id="layerStack"></div>
         <div id="layerMeta" class="meta-bar"></div>
       </div>
+    </section>
 
-      <div class="panel">
-        <div class="sec-head">
-          <h2>2. Compose Stack Startup Simulator (<code>compose.yaml</code>)</h2>
-          <p>Click "Start Compose Stack" to watch Postgres 16 &amp; Redis 7 become healthy before API boots.</p>
+    <section id="ch2" class="section panel">
+      <div class="sec-head row-between">
+        <div>
+          <h2>2. Docker Compose Architecture (<code>compose.yaml</code> → <code>docker compose up</code> → Engine)</h2>
+          <p>Inspect how <code>compose.yaml</code> configures <code>web</code>, <code>app</code>, and <code>db</code> containers over a private Bridge Network + Named Volumes, and click any YAML key below.</p>
         </div>
-        <div class="seg-buttons">
+        <div class="seg-buttons" style="margin:0;">
           <button type="button" class="seg-btn active" id="btnCompUp">▶ docker compose up</button>
           <button type="button" class="seg-btn" id="btnCompReset">↺ Stop</button>
         </div>
-        <div id="composeBox" class="compose-box"></div>
-        <div id="compMeta" class="meta-bar"></div>
+      </div>
+      <div id="composeArchSvg" style="margin-bottom:12px;"></div>
+      <div class="two-col">
+        <div>
+          <h3 style="margin:0 0 8px;font-size:0.95rem;">YAML Top-Level &amp; Service Component Inspector</h3>
+          <div id="compKeyTabs" class="seg-buttons"></div>
+          <div id="compKeyNote" class="card"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;font-size:0.95rem;">Healthcheck Startup Order Simulator</h3>
+          <div id="composeBox" class="compose-box"></div>
+          <div id="compMeta" class="meta-bar"></div>
+        </div>
       </div>
     </section>
 
-    <section class="section panel">
+    <section id="ch3" class="section panel">
       <div class="sec-head row-between">
         <div>
-          <h2>3. Major Docker &amp; Compose Commands Reference (Commonly Used)</h2>
-          <p>Filter or search image, container lifecycle, debugging, volume, network, Compose, and cleanup commands.</p>
+          <h2>3. Essential Docker, Dockerfile &amp; Compose Commands Reference</h2>
+          <p>Filter by category or search any object command, Compose command, or Dockerfile instruction.</p>
         </div>
         <div class="inline-controls">
-          <input id="dockSearch" type="text" placeholder="Search (exec, logs, build, prune...)" aria-label="Search Docker commands">
+          <input id="dockSearch" type="text" placeholder="Search (Dockerfile, compose, exec, prune...)" aria-label="Search Docker commands">
           <div id="dockTabs" class="seg-buttons"></div>
         </div>
       </div>
       <div id="dockGrid" class="card-grid"></div>
     </section>
 
-    <section class="section panel">
+    <section id="chMods" class="section panel">
       <div class="sec-head">
-        <h2>4. Docker Lab Modules (Click to Open Repo Folder on GitHub)</h2>
+        <h2>4. Segmented Docker Markdown Handbooks &amp; Labs (Click to Open on GitHub)</h2>
       </div>
       <div id="modGrid" class="card-grid"></div>
     </section>
@@ -97,6 +127,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/docker-fundamentals-lab" target="_blank" rel="noopener">docker-fundamentals-lab</a> · Amirtha Ganesh Pugazhendhi</span>
   </footer>
-  <script src="app.js?v=20261217" defer></script>
+  <script src="app.js?v=20261217b" defer></script>
 </body>
 </html>

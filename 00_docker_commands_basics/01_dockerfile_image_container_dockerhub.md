@@ -1,50 +1,100 @@
-# 00.1 · High-Level Docker Architecture: `Dockerfile`, Image, Container & Docker Hub
+# 00.1 · Docker Architecture, Typical `Dockerfile` Structure & All Instructions
 
-Understanding Docker becomes effortless once you separate **four distinct building blocks**: the text recipe (**`Dockerfile`**), the immutable template (**`Docker Image`**), the remote library (**`Docker Hub`**), and the live running instance (**`Container`**).
+Understanding Docker starts with **four core building blocks** (`Dockerfile`, `Docker Image`, `Docker Hub`, `Docker Container`) and knowing how to structure a `Dockerfile` from **least-changed to most-changed layers** so builds stay fast and secure.
 
 ---
 
-## 1. Visual End-to-End Docker Lifecycle
+## 1. Visual Lifecycle (`Dockerfile ─▶ Image (Layers) ─▶ Container`)
 
 ```mermaid
 flowchart LR
-  DF["1. Dockerfile (Text Recipe)"] -- "docker build -t app:1.0 ." --> IMG["2. Docker Image (Read-Only Layers)"]
-  HUB["3. Docker Hub (Cloud Registry)"] -- "docker pull python:3.12-slim" --> DF
+  DF["📄 1. Dockerfile (Text Recipe)"] -- "docker build -t app:1.0 ." --> IMG["🥞 2. Docker Image (Immutable Layers)"]
+  HUB["☁️ 3. Docker Hub (Registry)"] -- "docker pull python:3.12-slim" --> DF
   IMG -- "docker push user/app:1.0" --> HUB
-  IMG -- "docker container run -d -p 8080:80" --> CONT["4. Running Container (+ Thin Writable Layer)"]
-  VOL[("Named Volume (Persistent Data)")] <--> CONT
+  IMG -- "docker run -d -p 8080:8000" --> CONT["📦 4. Container (Live Instance + Thin RW Layer)"]
+  VOL[("💾 Persistent Volume")] <--> CONT
 ```
 
-```text
-Analogy in Software Engineering:
-  Dockerfile    = Source Code / Recipe (instructions.txt)
-  Docker Image  = Compiled Read-Only Binary / Class Template (immutable layers)
-  Docker Hub    = GitHub / PyPI for Images (push, pull, share versions)
-  Container     = Running Process / Instance of that Class (isolated via namespaces & cgroups!)
+| Building Block | What It Is | Real-World Analogy | Mutability |
+|---|---|---|---|
+| **`Dockerfile`** | Plain-text build recipe (`FROM`, `COPY`, `RUN`, `CMD`) | Source code / cooking recipe | Text file you version in Git |
+| **`Docker Image`** | Read-only stacked filesystem layers (`base + deps + app`) | Compiled binary / Class blueprint | **Immutable** (rebuild new tag to update) |
+| **`Docker Hub`** | Cloud registry hosting official & custom images | GitHub / PyPI for container images | Hosted versioned repositories |
+| **`Docker Container`** | Isolated running Linux process (`namespaces` + `cgroups`) | Running instance of a Class | Ephemeral writable top layer (+ optional Volume) |
+
+---
+
+## 2. Typical Top-Down `Dockerfile` Structure (Cache-Optimal Order)
+
+Place **slowly changing layers at the top** (base OS, `requirements.txt`) and **rapidly changing layers at the bottom** (`COPY . .`) so code edits reuse cached dependency layers in ~1 second:
+
+```dockerfile
+# 1. Parser Directive (Optional — must be very first line!)
+# syntax=docker/dockerfile:1
+
+# 2. Base Image
+FROM python:3.12-slim
+
+# 3. Metadata, Build Arguments & Environment Variables
+ARG APP_VERSION=1.0.0
+LABEL maintainer="dev@example.com" version="${APP_VERSION}"
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# 4. Working Directory
+WORKDIR /app
+
+# 5. Dependencies & Build Commands (Cached separately from app source!)
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 6. Application Source Code (Changes most often -> placed after deps!)
+COPY . .
+
+# 7. Security, Networking & Health Metadata
+RUN useradd -m appuser
+USER appuser
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')" || exit 1
+
+# 8. Runtime Execution
+CMD ["python", "app.py"]
 ```
 
 ---
 
-## 2. Deep Dive Into Each Concept
+## 3. Major `Dockerfile` Instructions & Components Explained
 
-### A. What Is a `Dockerfile`?
-A plain-text script containing step-by-step instructions Docker reads from top to bottom to assemble a reproducible image automatically.
-- **Why we need it:** Stops *"works on my laptop"* drift—every environment gets the exact same OS, packages, non-root user, and startup command.
-- **Key instructions:** `FROM` (base image), `WORKDIR` (target folder), `COPY` (add code/deps), `RUN` (install packages during build), `ENV` (env vars), `USER` (non-root security), `EXPOSE` (port docs), `HEALTHCHECK` (liveness check), `CMD` (default start command).
+### 1. Parser Directives & Comments
+- **`# syntax=docker/dockerfile:1` / `# escape=\`:** Special top-of-file directives telling BuildKit which parser rules/escape character (`\` on Linux, `` ` `` on Windows) to use.
+- **`#` Comments:** Standard comments ignored by Docker during builds.
 
-### B. What Is a `Docker Image`?
-An **immutable, read-only package** composed of stacked filesystem **layers** (base OS + runtime + dependencies + your app code).
-- **Why layers matter:** If 10 containers launch from the same `python:3.12-slim` image, Docker stores those read-only base layers **once** on disk cleanly! Only a tiny writable top layer is created per running container.
-- **Immutable rule:** You never patch an existing image directly—you update the `Dockerfile` and rebuild a tagged new version (`v1.0.1`).
+### 2. Base Image & Build Arguments (`FROM`, `ARG`)
+- **`FROM`:** Every `Dockerfile` starts with `FROM` (except optional `ARG` / parser directives) specifying the parent image (`python:3.12-slim`, `ubuntu:24.04`, `node:22`). Using multiple `FROM` blocks defines a **multi-stage build** (`builder` → `runtime`).
+- **`ARG`:** Build-time variables customizable via `docker build --build-arg APP_VERSION=2.0 .`. Unlike `ENV`, **`ARG` values vanish once the image finishes building**!
 
-### C. What Is a `Docker Container`?
-A live, isolated Linux process instantiated from a Docker Image using Linux **namespaces** (private PIDs, network IP, filesystem view) and **cgroups** (CPU/RAM caps).
-- **Ephemeral writable layer:** Files written inside a running container vanish when removed (`docker rm`), which is why databases must mount **`Docker Volumes`** outside the container!
+### 3. Environment & Working Directory (`WORKDIR`, `ENV`)
+- **`WORKDIR`:** Sets (and creates if missing) the active folder inside the image for every `RUN`, `COPY`, `ADD`, `CMD`, and `ENTRYPOINT` that follows.
+- **`ENV`:** Persistent runtime environment variables baked into the final running container (`$PYTHONUNBUFFERED`).
 
-### D. What Is `Docker Hub`? (And Useful Features)
-**[Docker Hub](https://hub.docker.com/)** is the default cloud container registry where public, official, and private repositories of Docker Images live.
-- **Useful Things on Docker Hub:**
-  1. **Docker Official Images (`python`, `postgres`, `redis`, `nginx`, `alpine`):** Curated, security-updated base images you build on top of cleanly.
-  2. **Version Tags (`:3.12-slim`, `:16-alpine`):** Lets you pin exact minor/OS flavors instead of risky floating `:latest`.
-  3. **Public & Private Image Hosting:** Push your own custom built images (`docker login` → `docker push username/api:1.0.0`) so teammates, CI/CD, and Kubernetes clusters can `pull` and run identical builds anywhere!
-  4. **Automated Builds & Vulnerability Insights:** Scan layers for known CVEs before deploying to production.
+### 4. File Transfer & Layer Execution (`COPY`, `ADD`, `RUN`)
+- **`COPY`:** Copies local files from build context into image (`COPY requirements.txt .`). **Preferred** for standard file transfers. Always pair with `.dockerignore`!
+- **`ADD`:** Like `COPY`, plus auto-extracts local `.tar` archives and can fetch remote URLs (avoid `ADD` when plain `COPY` works).
+- **`RUN`:** Executes shell commands *at build time* (`apt-get install`, `pip install`, `useradd`) and commits filesystem changes as a read-only layer.
+
+### 5. Runtime Security, Storage & Health (`USER`, `EXPOSE`, `VOLUME`, `HEALTHCHECK`)
+- **`USER`:** Switches away from `root` to least-privilege `appuser` for subsequent `RUN` and container startup.
+- **`EXPOSE`:** Documents which port the app listens on (`8000/tcp`). Remember: **you still need `-p 8080:8000` in `docker run` to publish externally!**
+- **`VOLUME`:** Declares an external mount point outside the container's ephemeral writable layer.
+- **`HEALTHCHECK`:** Periodic self-test command so Compose/Orchestrators know whether the app is actually serving requests vs crashed/hung.
+
+### 6. Container Startup (`ENTRYPOINT` vs `CMD`)
+| Instruction | Role | Overridden by `docker run ... <args>`? | Best Practice |
+|---|---|---|---|
+| **`ENTRYPOINT`** | Fixes the **primary executable** (`["python", "-m", "http.server"]`) | **No** — extra `docker run` args get *appended* to `ENTRYPOINT`! | CLI tools or containers acting like executables |
+| **`CMD`** | Supplies **default startup command** OR default args to `ENTRYPOINT` (last `CMD` wins) | **Yes** — completely replaced if you pass a command to `docker run` | Default web server (`CMD ["python", "app.py"]`) |
+
+---
+
+## 4. Docker Hub — Why Registries Matter
+**[Docker Hub](https://hub.docker.com/)** stores official bases (`python`, `postgres`, `redis`, `nginx`) and your custom-built images so CI pipelines, teammates, and Kubernetes clusters pull identical tested builds (`docker login` → `docker build -t user/app:1.0 .` → `docker push user/app:1.0`).
