@@ -37,7 +37,13 @@ CMD ["python", "app.py"]       # 10. Default startup command (exec form)
 
 ---
 
-## 2. Core Commands Reference
+## 2. Deep-Dive Segmented Guides (Concepts, Object CLI & All 25+ Commands)
+
+1. **[01_dockerfile_image_container_dockerhub.md](01_dockerfile_image_container_dockerhub.md)** — Visual lifecycle connecting **Dockerfile**, **Docker Image**, **Container**, and **Docker Hub** (plus layer caching & Official Images).
+2. **[02_basic_container_lifecycle_commands.md](02_basic_container_lifecycle_commands.md)** — Object-based CLI system (`docker container ...`) + `run`, `pull`, `ps` (`-a`/`-l`/`-q`), `stop` (single & multiple), `start`, `restart`, `kill`, `rm` (`-f`/`-v`/`-l`), `images`, `rmi`, and `system prune`.
+3. **[03_debugging_ports_volumes_and_registry.md](03_debugging_ports_volumes_and_registry.md)** — `-p` port mapping, `exec` (`-d`/`-i`/`-e`), `logs` (`-f`), `inspect`, `container top`, `stats`, `cp`, `commit`, `volume` (`ls`/`create`/`inspect`), `build`, `login`, and `push`.
+
+### Core Quick Reference Snapshot
 
 | Category | Command | Purpose |
 |---|---|---|

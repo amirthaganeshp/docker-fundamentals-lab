@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261215">
+  <link rel="stylesheet" href="style.css?v=20261217">
   <script>try{var s=localStorage.getItem('theme');if(s)document.documentElement.setAttribute('data-theme',s);}catch(e){}</script>
 </head>
 <body>
@@ -31,8 +31,20 @@
       <p class="eyebrow">Docker Architecture · Multi-Stage Builds · Compose Stack</p>
       <h1>Docker Fundamentals Visually Explained</h1>
       <p class="lead">
-        Compare naive vs multi-stage optimized image layers, step through the <code>compose.yaml</code> startup order (<code>service_healthy</code>), and explore core Docker commands &amp; audit rules.
+        Compare naive vs multi-stage optimized image layers, inspect how <code>Dockerfile → Image → Docker Hub ↔ Container</code> fits together, step through the <code>compose.yaml</code> startup order, and search object-based Docker commands.
       </p>
+    </section>
+
+    <section class="panel" style="margin-bottom:18px;">
+      <div class="sec-head row-between">
+        <div>
+          <h2>0. High-Level Docker Architecture: Dockerfile → Image → Docker Hub ↔ Container</h2>
+          <p>Click any pillar below to inspect what it is, why it exists, and which commands connect the workflow.</p>
+        </div>
+        <div id="archTabs" class="seg-buttons"></div>
+      </div>
+      <div id="archSvg" style="margin-bottom:10px;"></div>
+      <div id="archInfo" class="card"></div>
     </section>
 
     <section class="section two-col">
@@ -85,6 +97,6 @@
   <footer class="wrap footer">
     <span>Built from <a href="https://github.com/amirthaganeshp/docker-fundamentals-lab" target="_blank" rel="noopener">docker-fundamentals-lab</a> · Amirtha Ganesh Pugazhendhi</span>
   </footer>
-  <script src="app.js?v=20261215" defer></script>
+  <script src="app.js?v=20261217" defer></script>
 </body>
 </html>

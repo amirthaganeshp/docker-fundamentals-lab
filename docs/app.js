@@ -1,5 +1,25 @@
 const t=document.getElementById('themeToggle');if(t)t.addEventListener('click',()=>{const c=document.documentElement.getAttribute('data-theme')==='light'?'dark':'light';document.documentElement.setAttribute('data-theme',c);try{localStorage.setItem('theme',c);}catch(e){}});
 
+const ARCH = [
+  { id: 'dockerfile', lbl: '1. Dockerfile', role: 'Text Recipe / Blueprint', detail: 'Plain-text instructions (FROM, WORKDIR, COPY, RUN, USER, EXPOSE, HEALTHCHECK, CMD) assembled top-to-bottom via `docker build -t img:1.0 .` into immutable layers.' },
+  { id: 'image', lbl: '2. Docker Image', role: 'Read-Only Layered Template', detail: 'Immutable stacked filesystem built from a Dockerfile. Base layers are cached and shared across containers on disk (`docker images`, `docker rmi`, `docker commit`).' },
+  { id: 'hub', lbl: '3. Docker Hub', role: 'Cloud Image Registry', detail: 'GitHub for container images: host official bases (python, postgres, redis), pin version tags, and store custom builds (`docker login`, `docker pull`, `docker push`).' },
+  { id: 'container', lbl: '4. Container', role: 'Live Isolated Instance', detail: 'Running process launched from an Image + thin writable top layer + Linux namespaces/cgroups (`docker container run`, `exec`, `logs`, `top`, `stats`, `-p`, `volumes`).' },
+];
+let archId = 'dockerfile';
+document.getElementById('archTabs').innerHTML = ARCH.map((a) => `<button type="button" class="seg-btn ${a.id==='dockerfile'?'active':''}" data-id="${a.id}">${a.lbl}</button>`).join('');
+document.getElementById('archTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { archId = b.dataset.id; renderArch(); }));
+function renderArch() {
+  document.getElementById('archTabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.id === archId));
+  const cur = ARCH.find((a) => a.id === archId);
+  const bx = (id, x, title, sub) => {
+    const on = id === archId;
+    return `<rect x="${x}" y="12" width="175" height="62" rx="8" fill="${on ? 'rgba(56,189,248,0.22)' : 'rgba(148,163,184,0.1)'}" stroke="${on ? '#38bdf8' : 'rgba(148,163,184,0.35)'}" stroke-width="${on ? 2.2 : 1.2}"/><text x="${x + 87}" y="38" text-anchor="middle" fill="${on ? '#38bdf8' : '#e2e8f0'}" font-size="12.5" font-weight="800">${title}</text><text x="${x + 87}" y="58" text-anchor="middle" fill="#94a3b8" font-size="10.5">${sub}</text>`;
+  };
+  document.getElementById('archSvg').innerHTML = `<svg viewBox="0 0 860 88" style="width:100%;height:auto;display:block;">${bx('dockerfile', 10, '1. Dockerfile', 'docker build')}<line x1="185" y1="43" x2="230" y2="43" stroke="#34d399" stroke-width="2"/>${bx('image', 230, '2. Docker Image', 'Read-only layers')}<line x1="405" y1="43" x2="450" y2="43" stroke="#34d399" stroke-width="2"/>${bx('hub', 450, '3. Docker Hub', 'pull / push / login')}<line x1="625" y1="43" x2="670" y2="43" stroke="#34d399" stroke-width="2"/>${bx('container', 670, '4. Container', 'container run -p')}</svg>`;
+  document.getElementById('archInfo').innerHTML = `<strong>${cur.lbl} — ${cur.role}</strong><span>${cur.detail}</span>`;
+}
+
 let dfMode = 'opt';
 const BUILDS = {
   naive: {
@@ -57,32 +77,30 @@ document.getElementById('btnCompUp').addEventListener('click', () => {
 document.getElementById('btnCompReset').addEventListener('click', () => { if (compTimer) clearTimeout(compTimer); compStage = 0; renderComp(); });
 
 const DOCKER_CMDS = [
-  { fam: 'Build', cmd: 'docker build -t web-api:1.0.0 .', use: 'Build an image from Dockerfile in current directory' },
-  { fam: 'Build', cmd: 'docker build --no-cache -f Dockerfile.optimized .', use: 'Rebuild cleanly targeting multi-stage Dockerfile' },
-  { fam: 'Build', cmd: 'docker images / docker history web-api:1.0.0', use: 'List local images & inspect layer-by-layer sizes' },
-  { fam: 'Build', cmd: 'docker tag web-api:1.0.0 ghcr.io/org/api:1.0', use: 'Re-tag local image for registry push' },
-  { fam: 'Build', cmd: 'docker pull python:3.12-slim && docker push ...', use: 'Pull pinned base image or push built image to registry' },
-  { fam: 'Containers', cmd: 'docker run -d --name api -p 8080:8080 web-api:1.0.0', use: 'Start detached container mapping host:container port' },
-  { fam: 'Containers', cmd: 'docker run --rm -it -v $(pwd):/app alpine sh', use: 'Ephemeral interactive shell mounting local folder' },
-  { fam: 'Containers', cmd: 'docker ps / docker ps -a', use: 'List running (-a includes stopped) containers' },
-  { fam: 'Containers', cmd: 'docker stop api / docker start api / docker restart api', use: 'Gracefully stop (SIGTERM), start, or restart container' },
-  { fam: 'Containers', cmd: 'docker rm -f api && docker rmi web-api:1.0.0', use: 'Remove stopped/running containers or unused images' },
-  { fam: 'Debug', cmd: 'docker logs -f --tail 100 api', use: 'Stream live container stdout/stderr logs' },
-  { fam: 'Debug', cmd: 'docker exec -it api sh', use: 'Open interactive shell inside running container' },
-  { fam: 'Debug', cmd: 'docker inspect --format "{{.State.Health.Status}}" api', use: 'Inspect JSON metadata, IP address & health status' },
-  { fam: 'Debug', cmd: 'docker stats --no-stream', use: 'Live CPU %, RAM, and Network/Block I/O per container' },
-  { fam: 'Debug', cmd: 'docker cp api:/app/out.log ./out.log', use: 'Copy files between container and host filesystem' },
-  { fam: 'Compose', cmd: 'docker compose up -d --build', use: 'Build & start multi-container stack in background' },
-  { fam: 'Compose', cmd: 'docker compose down -v', use: 'Stop stack & remove containers, networks (-v removes volumes!)' },
-  { fam: 'Compose', cmd: 'docker compose ps && docker compose logs -f api', use: 'Check Compose service states and tail API logs' },
-  { fam: 'Compose', cmd: 'docker compose exec postgres psql -U app', use: 'Run interactive command inside a Compose service' },
-  { fam: 'Storage/Net', cmd: 'docker volume ls && docker volume create pgdata', use: 'Persist database state outside container lifecycles' },
+  { fam: 'Build', cmd: 'docker build -t image_name:tag .', use: 'Build Docker image from Dockerfile in current dir (.)' },
+  { fam: 'Build', cmd: 'docker login && docker push user/api:1.0', use: 'Authenticate with Docker Hub and upload custom image' },
+  { fam: 'Build', cmd: 'docker pull python:3.12-slim', use: 'Pull image from Docker Hub registry (pinned tag or latest)' },
+  { fam: 'Build', cmd: 'docker images / docker rmi <img_id>', use: 'List downloaded images or delete unused images cleanly' },
+  { fam: 'Build', cmd: 'docker commit <container> new_img:tag', use: 'Snapshot live container updates into a new local image' },
+  { fam: 'Containers', cmd: 'docker container run --name api -d -p 8080:8000 img', use: 'Create + start detached container mapped host:container port' },
+  { fam: 'Containers', cmd: 'docker ps [-a] [-l] [-q]', use: 'List containers (-a all, -l latest, -q IDs only)' },
+  { fam: 'Containers', cmd: 'docker container stop c1 c2 / start c1 / restart c1', use: 'Stop one or multiple containers, resume stopped, or restart' },
+  { fam: 'Containers', cmd: 'docker kill <c> && docker rm -f -v -l <c>', use: 'Force stop (SIGKILL) and remove container/volumes/links' },
+  { fam: 'Debug', cmd: 'docker exec -it -e DEBUG=1 api sh', use: 'Run new command (-d bg, -i STDIN, -e env) inside running container' },
+  { fam: 'Debug', cmd: 'docker logs -f <container_id>', use: 'View or follow (-f) container stdout/stderr logs' },
+  { fam: 'Debug', cmd: 'docker inspect <c> && docker container top <c>', use: 'Inspect full JSON metadata or live processes inside container' },
+  { fam: 'Debug', cmd: 'docker stats [container]', use: 'Real-time CPU, memory, network & disk I/O per container' },
+  { fam: 'Debug', cmd: 'docker cp c:/path /host && docker cp /host c:/path', use: 'Copy files/dirs container ↔ host without rebuilding' },
+  { fam: 'Compose', cmd: 'docker compose up -d --build && docker compose down -v', use: 'Build/start or tear down multi-container stack' },
+  { fam: 'Compose', cmd: 'docker compose ps && docker compose logs -f api', use: 'Check Compose service health and tail logs' },
+  { fam: 'Storage/Net', cmd: 'docker volume ls / create <vol> / inspect <vol>', use: 'Store persistent database data outside ephemeral container FS' },
   { fam: 'Storage/Net', cmd: 'docker network ls && docker network inspect bridge', use: 'Inspect DNS-enabled container virtual networks' },
-  { fam: 'Storage/Net', cmd: 'docker system prune -af --volumes', use: 'Reclaim disk space by removing unused containers/images/cache' },
+  { fam: 'Storage/Net', cmd: 'docker system prune', use: 'Remove stopped containers, build cache, unused nets & dangling images' },
 ];
 let dFam = 'All';
 document.getElementById('dockTabs').innerHTML = ['All', 'Build', 'Containers', 'Debug', 'Compose', 'Storage/Net'].map((f) => `<button type="button" class="seg-btn ${f==='All'?'active':''}" data-f="${f}">${f}</button>`).join('');
-document.getElementById('dockTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { dFam = b.dataset.f; renderDockCmds(); }));
+document.getElementById('dockTabs').querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => { dFam = b.dataset.f; renderArch();
+renderDockCmds(); }));
 document.getElementById('dockSearch').addEventListener('input', renderDockCmds);
 function renderDockCmds() {
   document.getElementById('dockTabs').querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('active', b.dataset.f === dFam));
@@ -93,7 +111,7 @@ function renderDockCmds() {
 
 const REPO = 'https://github.com/amirthaganeshp/docker-fundamentals-lab/tree/main';
 const MODS = [
-  ['00_docker_commands_basics', 'Docker anatomy, core commands & Dockerfile.template'],
+  ['00_docker_commands_basics', '3 segmented .md guides (Dockerfile/Image/Hub + 25+ object commands) & template'],
   ['01_single_container_app', 'Minimal HTTP service, non-root USER, HEALTHCHECK'],
   ['02_multistage_and_optimization', 'Dockerfile.naive vs Dockerfile.optimized + cache layers'],
   ['03_compose_app_stack', 'compose.yaml (API + Postgres 16 + Redis 7 service_healthy)'],
@@ -101,6 +119,7 @@ const MODS = [
 ];
 document.getElementById('modGrid').innerHTML = MODS.map(([m, d]) => `<a class="card" href="${REPO}/${m}" target="_blank" rel="noopener"><strong>${m} ↗</strong><span>${d}</span></a>`).join('');
 
+renderArch();
 renderDockCmds();
 renderDf();
 renderComp();
